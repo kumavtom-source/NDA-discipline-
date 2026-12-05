@@ -91,8 +91,7 @@ fun DisciplineScoreChart(
                 },
                 model = model,
                 startAxis = rememberStartAxis(
-                    valueFormatter = startFormatter,
-                    maxLabelCount = 5
+                    valueFormatter = startFormatter
                 ),
                 bottomAxis = rememberBottomAxis(
                     valueFormatter = bottomFormatter
