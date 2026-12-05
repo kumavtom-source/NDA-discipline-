@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="olive_primary">#6B7A41</color>
+    <color name="army_secondary">#4A5833</color>
+    <color name="charcoal_background">#121412</color>
+    <color name="card_surface">#1E231D</color>
+    <color name="text_primary">#F2F4F0</color>
+    <color name="text_secondary">#B4BBB0</color>
+    <color name="accent_military">#8A9A5B</color>
+</resources>

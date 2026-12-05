@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NDA Discipline Tracker</string>
+    <string name="notification_channel_name">Discipline Reminders</string>
+    <string name="notification_channel_desc">Optional morning, evening, and missed-inspection discipline reminders.</string>
+</resources>
