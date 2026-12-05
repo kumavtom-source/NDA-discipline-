@@ -1,0 +1,102 @@
+name: Build and Release Android APK
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK (API 35)
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Run unit tests
+        run: gradle testDebugUnitTest --stacktrace --no-daemon
+
+      - name: Build Debug & Release APKs
+        run: gradle assembleDebug assembleRelease --stacktrace --no-daemon
+
+      - name: Align and Sign Release APK
+        run: |
+          mkdir -p release-output
+          cp app/build/outputs/apk/debug/app-debug.apk release-output/NDA-Discipline-Tracker-v1.0-debug.apk
+
+          BUILD_TOOLS_DIR="$ANDROID_HOME/build-tools/35.0.0"
+          keytool -genkeypair -v \
+            -keystore nda-release.jks \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias nda_release_key \
+            -storepass "NdaDiscipline2026!" \
+            -keypass "NdaDiscipline2026!" \
+            -dname "CN=NDA Discipline Tracker, OU=Mobile, O=Independent, L=India, S=IN, C=IN"
+
+          "$BUILD_TOOLS_DIR/zipalign" -p -f -v 4 \
+            app/build/outputs/apk/release/app-release-unsigned.apk \
+            release-output/app-release-aligned.apk
+
+          "$BUILD_TOOLS_DIR/apksigner" sign \
+            --ks nda-release.jks \
+            --ks-key-alias nda_release_key \
+            --ks-pass pass:"NdaDiscipline2026!" \
+            --key-pass pass:"NdaDiscipline2026!" \
+            --out release-output/NDA-Discipline-Tracker-v1.0-release.apk \
+            release-output/app-release-aligned.apk
+
+          "$BUILD_TOOLS_DIR/apksigner" verify --verbose release-output/NDA-Discipline-Tracker-v1.0-release.apk
+          ls -lh release-output/*.apk
+
+      - name: Upload APK build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nda-discipline-tracker-apks
+          path: |
+            release-output/NDA-Discipline-Tracker-v1.0-release.apk
+            release-output/NDA-Discipline-Tracker-v1.0-debug.apk
+
+      - name: Publish APKs to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: NDA Discipline Tracker v1.0
+          draft: false
+          prerelease: false
+          make_latest: true
+          body: |
+            ## NDA Discipline Tracker v1.0 (Native Android APK)
+
+            - **Package:** `com.ndadiscipline.tracker`
+            - **Minimum Android:** Android 8.0 (API 26)
+            - **Mode:** 100% Offline-first (Room + DataStore, no account, no ads)
+
+            ### Download & Install
+            1. Download **`NDA-Discipline-Tracker-v1.0-release.apk`** below on your Android phone.
+            2. Open it in your phone's **Files** app and allow installs from that source if prompted.
+            3. Tap **Install** and launch **NDA Discipline Tracker**.
+          files: |
+            release-output/NDA-Discipline-Tracker-v1.0-release.apk
+            release-output/NDA-Discipline-Tracker-v1.0-debug.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
