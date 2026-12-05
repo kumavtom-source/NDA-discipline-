@@ -1,0 +1,6 @@
+{
+  "name": "NDA Discipline Tracker",
+  "description": "Complete native Android Kotlin & Jetpack Compose project for NDA Discipline Tracker (com.ndadiscipline.tracker) with Room, DataStore, MVVM, offline scoring, anti-tamper streaks, PDF/CSV export, and APK build instructions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
